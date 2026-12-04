@@ -1,12 +1,13 @@
 /* ── Design tokens ─────────────────────────────────────────────── */
 :root {
-	--bg: #0d1117;
-	--surface-1: #161b22;
-	--surface-2: #1c2333;
-	--surface-3: #21262d;
-	--border: #30363d;
-	--text: #e6edf3;
-	--text-muted: #8b949e;
+	color-scheme: light dark;
+	--bg: #f4f7fb;
+	--surface-1: #ffffff;
+	--surface-2: #edf3fa;
+	--surface-3: #ffffff;
+	--border: #d9e2ee;
+	--text: #172536;
+	--text-muted: #62748a;
 	--blue: #29a8e1;
 	--blue-dark: #1a87ba;
 	--purple: #7c6af7;
@@ -17,6 +18,17 @@
 	--cyan: #63cef9;
 }
 
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--bg: #0d1117;
+	--surface-1: #161b22;
+	--surface-2: #1c2333;
+	--surface-3: #21262d;
+	--border: #30363d;
+	--text: #e6edf3;
+	--text-muted: #8b949e;
+}
+
 /* ── Base ──────────────────────────────────────────────────────── */
 body {
 	background-color: var(--bg);
@@ -25,6 +37,7 @@ body {
 	font-size: 0.925rem;
 	margin: 0;
 	padding: 0 16px 24px;
+	transition: background-color .2s, color .2s;
 }
 
 /* ── Header ────────────────────────────────────────────────────── */
@@ -34,9 +47,22 @@ header {
 	gap: 14px;
 	padding: 12px 0 14px;
 	border-bottom: 1px solid var(--border);
+	background: var(--bg);
 	margin-bottom: 14px;
 	position: relative;
 }
+
+.themeToggle {
+	margin-left: auto;
+	width: 38px;
+	height: 38px;
+	padding: 8px;
+	border: 1px solid var(--border);
+	background: var(--surface-1);
+	color: var(--text);
+}
+.themeToggle:hover { background: var(--surface-2); }
+.themeToggle svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 header h1 {
 	font-size: 1.35rem;
@@ -126,7 +152,8 @@ input[type="submit"]:active {
 /* ── Table ─────────────────────────────────────────────────────── */
 table {
 	width: 100%;
-	border-spacing: 3px;
+	border-spacing: 0 5px;
+	border-collapse: separate;
 }
 
 th {
@@ -137,14 +164,21 @@ th {
 	letter-spacing: 0.06em;
 	padding: 6px 10px;
 	text-align: left;
+	background: var(--bg);
+	position: sticky;
+	top: 0;
+	z-index: 1;
 }
 
 td {
-	border-radius: 6px;
-	padding: 7px 10px;
+	padding: 10px 11px;
 	background-color: var(--surface-3);
-	border: 1px solid var(--border);
+	border-top: 1px solid var(--border);
+	border-bottom: 1px solid var(--border);
 }
+td:first-child { border-left: 1px solid var(--border); border-radius: 9px 0 0 9px; }
+td:last-child { border-right: 1px solid var(--border); border-radius: 0 9px 9px 0; }
+tr:not(:first-child):hover td { box-shadow: 0 4px 14px rgba(25, 70, 115, .10); }
 
 /* ── Sort arrows ───────────────────────────────────────────────── */
 .arrow {
