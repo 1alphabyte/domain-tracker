@@ -673,8 +673,13 @@ func main() {
 			detectNameserverChanges()
 
 			conf := getConfig()
+			interval, err := time.ParseDuration(conf.RefreshInterval)
+			if err != nil {
+				log.Fatalf("Invalid refresh interval in config: %v\nUse standard Go time format", err)
+				return
+			}
 			// Check if a week has passed since last run
-			if time.Since(conf.LastReminderSent) >= 7*24*time.Hour {
+			if time.Since(conf.LastReminderSent) >= interval {
 				log.Println("Running weekly background tasks...")
 				dbCleanup()
 				updateDomains(nil)

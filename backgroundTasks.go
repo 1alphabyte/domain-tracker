@@ -107,6 +107,11 @@ func sendExpDomReminders(progress chan<- string) {
 
 	// Read the config
 	config := getConfig()
+	if config.DisableSummeryEmail {
+		send("Email summaries are disabled")
+		return
+	}
+
 	// Populate the array
 	for _, d := range domains {
 		currTime := time.Now().AddDate(0, 0, config.DaysDomainExp)

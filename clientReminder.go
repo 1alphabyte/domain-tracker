@@ -67,7 +67,7 @@ func sendEmailToClient(domains map[int][]Domain, progress chan<- string) {
 				toEmailStr = techEmail
 			}
 		}
-
+		toEmailStr += "," + config.EmailForExp
 		for _, domain := range d {
 			dbRes, err := db.Exec(context.TODO(), `
 				INSERT INTO reminder_deliveries
