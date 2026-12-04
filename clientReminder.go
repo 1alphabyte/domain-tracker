@@ -127,12 +127,10 @@ func sendEmailToClient(domains map[int][]Domain, progress chan<- string) {
 				Dear %s,
 				%s expiring within the next <strong>%d days</strong>.
 				Please reply back to this email to either approve the renewal of these domains or to let us know if you no longer wish to keep them.
-			</p>
-			%s`,
+			</p>`,
 			client,
 			introI,
-			config.DaysDomainExp,
-			pbWarn)
+			config.DaysDomainExp)
 
 		if domainList.Len() == 0 {
 			send("No domains to send email for client: " + client)
@@ -141,7 +139,7 @@ func sendEmailToClient(domains map[int][]Domain, progress chan<- string) {
 
 		send(fmt.Sprintf("Sending email to client: %s, domains: %d. To: %s", client, len(d), toEmailStr))
 
-		err = sendEmail("Your domains are expiring soon", emailHTML("Your domains are expiring soon", intro+domainList.String()), toEmailStr, config.ReplyEmail)
+		err = sendEmail("Your domains are expiring soon", emailHTML("Your domains are expiring soon", intro+domainList.String()+pbWarn), toEmailStr, config.ReplyEmail)
 		if err != nil {
 			send(fmt.Sprintf("Failed to send email to client: %s", err.Error()))
 			for _, domain := range d {

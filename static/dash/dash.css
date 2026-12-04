@@ -86,6 +86,17 @@ header h1 {
 	box-shadow: 0 0 0 3px rgba(41, 168, 225, 0.15);
 }
 
+th .columnFilter {
+	max-width: 100%;
+	margin: 5px 0 0;
+	padding: 4px 5px;
+	font-size: 0.76rem;
+	background: var(--surface-3);
+	color: var(--text);
+	border: 1px solid var(--border);
+	border-radius: 5px;
+}
+
 /* ── Buttons ───────────────────────────────────────────────────── */
 button,
 input[type="submit"] {

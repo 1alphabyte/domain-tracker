@@ -65,7 +65,7 @@ async function loadDomains() {
 		}
 	});
 	sessionStorage.setItem("domains", JSON.stringify(domains));
-	domains.forEach((d) => {
+		domains.forEach((d) => {
 		let row = document.createElement("tr");
 		let domain = document.createElement("td");
 		let exp = document.createElement("td");
@@ -108,7 +108,9 @@ async function loadDomains() {
 			mxDNS.textContent = "None ❌";
 		}
 		reg.textContent = d.registrar;
-		client.textContent = clients.find((c) => c.ID == d.clientID).name;
+		client.textContent = clients.find((c) => c.ID == d.clientID)?.name || "Unknown client";
+		// Searchable data includes values hidden behind the table's View buttons.
+		row.dataset.search = [d.domain, d.expiration, d.nameservers, d.dns?.a, d.dns?.aaaa, d.dns?.mx, d.registrar, client.textContent, d.notes, d.rawWhoisData].join(" ").toLocaleLowerCase();
 		raw.dataset.id = d.id;
 		raw.textContent = "View";
 		raw.className = "rawDataBtn";
@@ -194,6 +196,7 @@ async function loadDomains() {
 
 		table.appendChild(row);
 	});
+	setupColumnFilters();
 
 }
 
@@ -390,15 +393,7 @@ function main() {
 		}
 		document.getElementById("manRef").disabled = false;
 	});
-	search.addEventListener("input", (e) => {
-		const rows = Array.from(table.rows).slice(1); // Exclude header row
-		const searchTerm = e.target.value.toLowerCase();
-
-		rows.forEach((row) => {
-			const cellText = row.cells[0].firstChild.textContent.toLowerCase();
-			row.hidden = !cellText.includes(searchTerm);
-		});
-	});
+	search.addEventListener("input", applyDomainFilters);
 
 	document.getElementById("importCData").addEventListener("input", (e) => {
 		try {
@@ -435,6 +430,34 @@ function main() {
 }
 
 main();
+
+const activeColumnFilters = new Map();
+
+function setupColumnFilters() {
+	Array.from(table.rows[0].cells).forEach((header, index) => {
+		const label = header.textContent.trim() || `Column ${index + 1}`;
+		const values = [...new Set(Array.from(table.rows).slice(1).map(row => row.cells[index].textContent.trim()))].sort((a, b) => a.localeCompare(b));
+		const select = document.createElement("select");
+		select.className = "columnFilter";
+		select.setAttribute("aria-label", `Filter ${label}`);
+		select.title = `Filter ${label}`;
+		const all = document.createElement("option"); all.value = ""; all.textContent = "All values"; select.appendChild(all);
+		values.forEach(value => { const option = document.createElement("option"); option.value = value; option.textContent = value || "(blank)"; select.appendChild(option); });
+		select.addEventListener("change", () => { if (select.value) activeColumnFilters.set(index, select.value); else activeColumnFilters.delete(index); applyDomainFilters(); });
+		header.appendChild(document.createElement("br"));
+		header.appendChild(select);
+	});
+}
+
+function applyDomainFilters() {
+	const terms = document.getElementById("searchInput").value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+	Array.from(table.rows).slice(1).forEach(row => {
+		const searchable = row.dataset.search || Array.from(row.cells).map(cell => cell.textContent).join(" ").toLocaleLowerCase();
+		const matchesWords = terms.every(term => searchable.includes(term));
+		const matchesColumns = [...activeColumnFilters].every(([index, value]) => row.cells[index]?.textContent.trim() === value);
+		row.hidden = !(matchesWords && matchesColumns);
+	});
+}
 
 
 // Per-column sort direction state
